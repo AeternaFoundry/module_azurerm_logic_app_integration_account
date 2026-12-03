@@ -22,6 +22,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.logic_app_integration_accounts : (
+        can(regex("^[\\w-().]{1,80}$", v.name))
+      )
+    ])
+    error_message = "Integration name can contain only letters, numbers, '_','-', '(', ')' or '.'"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.logic_app_integration_accounts : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -46,11 +54,27 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.logic_app_integration_accounts : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.logic_app_integration_accounts : (
+        contains(["Basic", "Free", "Standard"], v.sku_name)
+      )
+    ])
+    error_message = "must be one of: Basic, Free, Standard"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.logic_app_integration_accounts : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
