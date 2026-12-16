@@ -73,10 +73,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.logic_app_integration_accounts : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.logic_app_integration_accounts : (
         contains(["Basic", "Free", "Standard"], v.sku_name)
       )
     ])
-    error_message = "must be one of: Basic, Free, Standard"
+    error_message = "must be one of: \"Basic\", \"Free\", \"Standard\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.logic_app_integration_accounts : (
+        v.integration_service_environment_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.integration_service_environment_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -86,6 +102,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
